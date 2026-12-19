@@ -3,6 +3,7 @@ import './desktop.css';
 import './retro.css';
 import { initBusinessWindow, setupBusiness, trackBusiness } from './business.js';
 import { setupI18n, t, getLocale, onLanguageChange } from './i18n.js';
+import { SEALED } from './sealed.js';
 setupI18n();
 // Portfolio content: existing portfolio and the user's accessible project conversations.
 const portfolioProjects = [
@@ -17,7 +18,7 @@ renderProjectList();
 
 const area=document.querySelector('#windows');let topZ=10;const names={welcome:'Başlangıç — readme.txt',projects:'Projeler',about:'Hakkımda — samed.txt',terminal:'Terminal — visitor@samed',contact:'İletişim',services:'Hizmetler',brief:'Yeni proje — birlikte başlayalım',demo:'Örnek Telegram botu'};
 function indicators(){document.querySelectorAll('.dock [data-app]').forEach(b=>b.classList.toggle('running',!!document.getElementById('win-'+b.dataset.app)))}
-function openApp(id,content){if(id==='brief')trackBusiness('brief_open');if(id==='services')trackBusiness('service_view');if(id.startsWith('project-'))trackBusiness('project_view',{project:names[id]||id});let w=document.getElementById('win-'+id);if(w){w.hidden=false;w.style.zIndex=++topZ;return w}w=document.createElement('section');w.className='window';w.id='win-'+id;w.setAttribute('role','dialog');w.setAttribute('aria-label',t(names[id]||'Proje detayı'));const n=area.children.length;w.style.top=(90+n*22)%190+'px';if(n)w.style.left=Math.min(44+n*3,55)+'%';w.innerHTML='<div class="titlebar"><div class="controls"><button class="close" aria-label="Pencereyi kapat">×</button><button class="min" aria-label="Pencereyi küçült">−</button><button class="max" aria-label="Pencereyi büyüt">+</button></div><span></span><small>↗</small></div><div class="window-content"></div>';w.querySelector('.titlebar>span').textContent=t(names[id]||'Proje detayları');const body=w.querySelector('.window-content');if(content)body.append(content);else body.append(document.getElementById(id).content.cloneNode(true));area.append(w);initBusinessWindow(id,w,openApp);w.style.zIndex=++topZ;w.addEventListener('pointerdown',()=>w.style.zIndex=++topZ);w.querySelector('.close').onclick=()=>{w.remove();indicators()};w.querySelector('.min').onclick=()=>{w.hidden=true};w.querySelector('.max').onclick=()=>w.classList.toggle('maximized');const bar=w.querySelector('.titlebar');bar.addEventListener('dblclick',e=>{if(!e.target.closest('button'))w.classList.toggle('maximized')});bar.addEventListener('pointerdown',e=>{if(e.target.closest('button')||w.classList.contains('maximized')||innerWidth<=600)return;const rect=w.getBoundingClientRect(),parent=area.parentElement.getBoundingClientRect();const dx=e.clientX-rect.left,dy=e.clientY-rect.top;bar.setPointerCapture(e.pointerId);bar.onpointermove=ev=>{w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,ev.clientX-dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-180,ev.clientY-dy-parent.top))+'px';w.style.right='auto'};bar.onpointerup=()=>{bar.onpointermove=null;bar.onpointerup=null}});if(id==='terminal'){const form=w.querySelector('form'),input=form.querySelector('input'),out=w.querySelector('.terminal-output');form.onsubmit=e=>{e.preventDefault();const raw=input.value.trim(),cmd=raw.toLowerCase();input.value='';if(!raw)return;if(raw.toLocaleLowerCase('tr-TR').normalize('NFC')==='nisoş'){openNisos();return}if(cmd==='clear'){out.replaceChildren();return}const p=document.createElement('p');let reply=t({help:'help · about · projects · contact · clear\nBir komut yazarak ilgili pencereyi açabilirsin.',about:'Samed Birelli. Botlar, mini uygulamalar ve otomasyonlar.',projects:'Projeler klasörü açılıyor…',contact:'İletişim penceresi açılıyor…'}[cmd]||'Komut bulunamadı. Kullanılabilir komutlar için help yaz.');p.textContent='visitor@samed:~ $ '+raw+'\n'+reply;out.append(p);if(['about','projects','contact'].includes(cmd))openApp(cmd);p.scrollIntoView({block:'nearest'})}}indicators();return w}
+function openApp(id,content){if(id==='brief')trackBusiness('brief_open');if(id==='services')trackBusiness('service_view');if(id.startsWith('project-'))trackBusiness('project_view',{project:names[id]||id});let w=document.getElementById('win-'+id);if(w){w.hidden=false;w.style.zIndex=++topZ;return w}w=document.createElement('section');w.className='window';w.id='win-'+id;w.setAttribute('role','dialog');w.setAttribute('aria-label',t(names[id]||'Proje detayı'));const n=area.children.length;w.style.top=(90+n*22)%190+'px';if(n)w.style.left=Math.min(44+n*3,55)+'%';w.innerHTML='<div class="titlebar"><div class="controls"><button class="close" aria-label="Pencereyi kapat">×</button><button class="min" aria-label="Pencereyi küçült">−</button><button class="max" aria-label="Pencereyi büyüt">+</button></div><span></span><small>↗</small></div><div class="window-content"></div>';w.querySelector('.titlebar>span').textContent=t(names[id]||'Proje detayları');const body=w.querySelector('.window-content');if(content)body.append(content);else body.append(document.getElementById(id).content.cloneNode(true));area.append(w);initBusinessWindow(id,w,openApp);w.style.zIndex=++topZ;w.addEventListener('pointerdown',()=>w.style.zIndex=++topZ);w.querySelector('.close').onclick=()=>{w.remove();indicators()};w.querySelector('.min').onclick=()=>{w.hidden=true};w.querySelector('.max').onclick=()=>w.classList.toggle('maximized');const bar=w.querySelector('.titlebar');bar.addEventListener('dblclick',e=>{if(!e.target.closest('button'))w.classList.toggle('maximized')});bar.addEventListener('pointerdown',e=>{if(e.target.closest('button')||w.classList.contains('maximized')||innerWidth<=600)return;const rect=w.getBoundingClientRect(),parent=area.parentElement.getBoundingClientRect();const dx=e.clientX-rect.left,dy=e.clientY-rect.top;bar.setPointerCapture(e.pointerId);bar.onpointermove=ev=>{w.style.left=Math.max(0,Math.min(innerWidth-w.offsetWidth,ev.clientX-dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-180,ev.clientY-dy-parent.top))+'px';w.style.right='auto'};bar.onpointerup=()=>{bar.onpointermove=null;bar.onpointerup=null}});if(id==='terminal'){const form=w.querySelector('form'),input=form.querySelector('input'),out=w.querySelector('.terminal-output');form.onsubmit=async e=>{e.preventDefault();const raw=input.value.trim(),cmd=raw.toLowerCase();input.value='';if(!raw)return;if(cmd==='clear'){out.replaceChildren();return}const known=['help','about','projects','contact'].includes(cmd);if(!known){input.disabled=true;let secret=null;try{secret=await unseal(raw)}catch{}input.disabled=false;input.focus();if(secret){openNisos(secret);return}}const p=document.createElement('p');let reply=t({help:'help · about · projects · contact · clear\nBir komut yazarak ilgili pencereyi açabilirsin.',about:'Samed Birelli. Botlar, mini uygulamalar ve otomasyonlar.',projects:'Projeler klasörü açılıyor…',contact:'İletişim penceresi açılıyor…'}[cmd]||'Komut bulunamadı. Kullanılabilir komutlar için help yaz.');p.textContent='visitor@samed:~ $ '+raw+'\n'+reply;out.append(p);if(['about','projects','contact'].includes(cmd))openApp(cmd);p.scrollIntoView({block:'nearest'})}}indicators();return w}
 document.addEventListener('click',e=>{const app=e.target.closest('[data-app]');if(app)openApp(app.dataset.app);const file=e.target.closest('[data-project]');if(file){const index=Number(file.dataset.project);names['project-'+index]=portfolioProjects[index].name;openApp('project-'+index,projectArticle(index));}});document.getElementById('brand').onclick=()=>openApp('welcome');document.getElementById('theme').onclick=()=>document.body.classList.toggle('warm');function tick(){document.getElementById('clock').textContent=new Intl.DateTimeFormat(getLocale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date())}tick();setInterval(tick,30000);openApp('welcome');
 
 (() => {
@@ -124,59 +125,65 @@ document.addEventListener('click',e=>{const app=e.target.closest('[data-app]');i
 })();
 
 
-function openNisosAlbum(){
+// Private corner: its texts are sealed in sealed.js and only opened with the right word.
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unseal(word){
+ if(!crypto.subtle||word.length>64)return null;
+ const secret=word.toLocaleLowerCase('tr-TR').normalize('NFC');
+ const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveBits']);
+ const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64(SEALED.salt),iterations:SEALED.iterations,hash:'SHA-256'},material,512));
+ const verifier=b64(SEALED.verifier);if(verifier.some((x,i)=>x!==bits[32+i]))return null;
+ const key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['decrypt']);
+ try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(SEALED.iv)},key,b64(SEALED.data))))}catch{return null}
+}
+
+function openNisosAlbum(S){
  const existing=document.getElementById('win-nisos-album');if(existing){existing.hidden=false;existing.style.zIndex=++topZ;return}
  const panel=document.createElement('article');panel.className='constellation sky-lock';panel.dataset.i18nSkip='';
- panel.innerHTML='<header class="sky-heading"><span>SADECE İKİMİZE</span><h2>Bizim gökyüzümüz</h2><p>Bazı yıldızları yalnızca biz görebiliriz.</p></header><form class="sky-unlock"><label for="sky-password">Gökyüzünün anahtarı</label><input id="sky-password" type="password" autocomplete="off" required maxlength="256" placeholder="Özel parolanı gir"><button class="primary" type="submit">Yıldızları aç ✧</button><p class="unlock-status" role="status"></p></form><p class="sky-hint">Parola bu cihazda kaydedilmez.<br>Pencereyi kapatınca gökyüzü yeniden kilitlenir.</p>';
- names['nisos-album']='Nisoş ♥ — kilitli gökyüzü';const w=openApp('nisos-album',panel);w.classList.add('sky-window');
+ panel.innerHTML=S.lockHtml;
+ names['nisos-album']=S.lockTitle;const w=openApp('nisos-album',panel);w.classList.add('sky-window');
  const form=panel.querySelector('form'),input=panel.querySelector('input'),button=form.querySelector('button'),status=form.querySelector('.unlock-status');let urls=[];
  const dispose=()=>{urls.forEach(url=>URL.revokeObjectURL(url));urls=[];input.value=''};
  const observer=new MutationObserver(()=>{if(!w.isConnected){dispose();observer.disconnect()}});observer.observe(area,{childList:true});
- form.onsubmit=async e=>{e.preventDefault();if(button.disabled)return;button.disabled=true;status.textContent='Yıldızlar hazırlanıyor…';let password=input.value;input.value='';
+ form.onsubmit=async e=>{e.preventDefault();if(button.disabled)return;button.disabled=true;status.textContent=S.text.preparing;let password=input.value;input.value='';
  try{
   if(!crypto.subtle)throw new Error('unsupported');
   const response=await fetch('./private-sky/album.enc.json',{cache:'no-store',credentials:'omit'});if(!response.ok)throw new Error('network');
   const encrypted=await response.json();if(encrypted.version!==1||encrypted.iterations!==600000)throw new Error('network');
   if(!Array.isArray(encrypted.parts)||encrypted.parts.length>12||encrypted.parts.some(p=>!/^part-[0-9]{2}\.txt$/.test(p)))throw new Error('network');
   encrypted.ciphertext=(await Promise.all(encrypted.parts.map(async part=>{const r=await fetch('./private-sky/'+part,{cache:'no-store',credentials:'omit'});if(!r.ok)throw new Error('network');return r.text()}))).join('');
-  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);password='';
-  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(encrypted.salt),iterations:encrypted.iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
-  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(encrypted.iv)},key,bytes(encrypted.ciphertext));
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(encrypted.salt),iterations:encrypted.iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
+  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(encrypted.iv)},key,b64(encrypted.ciphertext));
   const album=JSON.parse(new TextDecoder().decode(raw));if(!Array.isArray(album.photos)||album.photos.length!==4)throw new Error('network');
   if(!w.isConnected)return;
-  urls=album.photos.map(photo=>URL.createObjectURL(new Blob([bytes(photo)],{type:'image/jpeg'})));
-  showNisosSky(w,urls);const lock=document.createElement('button');lock.className='sky-relock';lock.textContent='Gökyüzünü kilitle ↗';lock.onclick=()=>{dispose();w.remove();indicators();openNisosAlbum()};w.querySelector('.constellation').append(lock);
- }catch(error){password='';if(w.isConnected){status.textContent=error.name==='OperationError'?'Bu anahtar gökyüzünü açmadı. Tekrar dene.':error.message==='unsupported'?'Bu tarayıcı şifreli albümü desteklemiyor. Güncel bir tarayıcıda HTTPS üzerinden aç.':'Albüm yüklenemedi. Bağlantını kontrol edip tekrar dene.';button.disabled=false;input.focus()}}
+  urls=album.photos.map(photo=>URL.createObjectURL(new Blob([b64(photo)],{type:'image/jpeg'})));
+  showNisosSky(w,urls,S);const lock=document.createElement('button');lock.className='sky-relock';lock.textContent=S.text.relock;lock.onclick=()=>{dispose();w.remove();indicators();openNisosAlbum(S)};w.querySelector('.constellation').append(lock);
+ }catch(error){password='';if(w.isConnected){status.textContent=error.name==='OperationError'?S.text.wrong:error.message==='unsupported'?S.text.unsupported:S.text.network;button.disabled=false;input.focus()}}
  };
 }
 
-function showNisosSky(w,photoUrls){
- const memories=[
-  {title:'En tatlı an',note:'Yanımda sen varken, en sıradan gün bile güzel.',photo:'01',x:18,y:62},
-  {title:'Ömrüm',note:'Kalabalığın içinde de, bir aynanın karşısında da… Hep senin yanında.',photo:'02',x:39,y:25},
-  {title:'Yan yana',note:'Yol nereye giderse gitsin, yan koltuğumda sen ol.',photo:'03',x:64,y:55},
-  {title:'Bir öpücük kadar yakın',note:'Bütün güzel manzaraların içinde en sevdiğim, seninle olanı.',photo:'04',x:83,y:22}
- ];
+function showNisosSky(w,photoUrls,S){
+ const memories=S.memories;
  const note=document.createElement('article');note.className='constellation';note.dataset.i18nSkip='';
- note.innerHTML='<header class="sky-heading"><span>SADECE SANA, NİSOŞ</span><h2>Bizim gökyüzümüz</h2><p>Bazı anlar geçer. Bazıları yıldız olur.</p></header><div class="star-map" aria-label="Dört anıdan oluşan takımyıldız"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M18 62 L39 25 L64 55 L83 22"/></svg><div class="sky-dust" aria-hidden="true"></div></div><p class="sky-hint">Bir yıldıza dokun, bir anımıza dön. ✧</p><section class="memory-card" hidden aria-label="Seçilen anı"><div class="memory-toolbar"><span class="memory-count"></span><button class="memory-close" aria-label="Fotoğrafı kapat">Gökyüzüne dön ×</button></div><figure><img alt="" decoding="async"><figcaption><h3></h3><p></p></figcaption></figure><nav class="memory-nav" aria-label="Anılar arasında gezin"><button class="memory-prev" aria-label="Önceki anı">← Önceki</button><span aria-hidden="true">♥</span><button class="memory-next" aria-label="Sonraki anı">Sonraki →</button></nav></section><footer class="sky-footer">Aynı gökyüzünde, iyi ki sen.<span>— Samed ♥</span></footer>';
+ note.innerHTML=S.skyHtml;
  const map=note.querySelector('.star-map'),card=note.querySelector('.memory-card'),img=card.querySelector('img');let selected=0;
- function select(index,focus=true){selected=(index+memories.length)%memories.length;const m=memories[selected];img.src=photoUrls[selected];img.alt='Birlikte bir anımız — '+m.title;card.querySelector('h3').textContent=m.title;card.querySelector('figcaption p').textContent=m.note;card.querySelector('.memory-count').textContent=String(selected+1).padStart(2,'0')+' / 04';card.hidden=false;map.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));if(focus){card.querySelector('.memory-close').focus({preventScroll:true});card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}}
- memories.forEach((m,i)=>{const b=document.createElement('button');b.className='memory-star';b.style.left=m.x+'%';b.style.top=m.y+'%';b.setAttribute('aria-label',m.title+' — fotoğrafı aç');b.setAttribute('aria-pressed','false');b.innerHTML='<span class="star-spark" aria-hidden="true">✦</span><span class="star-title">'+m.title+'</span>';b.onclick=()=>select(i);map.append(b)});
+ const pad=n=>String(n).padStart(2,'0');
+ function select(index,focus=true){selected=(index+memories.length)%memories.length;const m=memories[selected];img.src=photoUrls[selected];img.alt=S.text.altPrefix+m.title;card.querySelector('h3').textContent=m.title;card.querySelector('figcaption p').textContent=m.note;card.querySelector('.memory-count').textContent=pad(selected+1)+' / '+pad(memories.length);card.hidden=false;map.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));if(focus){card.querySelector('.memory-close').focus({preventScroll:true});card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}}
+ memories.forEach((m,i)=>{const b=document.createElement('button');b.className='memory-star';b.style.left=m.x+'%';b.style.top=m.y+'%';b.setAttribute('aria-label',m.title+S.text.starSuffix);b.setAttribute('aria-pressed','false');const spark=document.createElement('span');spark.className='star-spark';spark.setAttribute('aria-hidden','true');spark.textContent='✦';const title=document.createElement('span');title.className='star-title';title.textContent=m.title;b.append(spark,title);b.onclick=()=>select(i);map.append(b)});
  function close(){card.hidden=true;const buttons=map.querySelectorAll('button');buttons.forEach(b=>b.setAttribute('aria-pressed','false'));buttons[selected].focus()}
  card.querySelector('.memory-close').onclick=close;card.querySelector('.memory-prev').onclick=()=>select(selected-1,false);card.querySelector('.memory-next').onclick=()=>select(selected+1,false);
  card.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='ArrowRight'){e.preventDefault();select(selected+1,false)}else if(e.key==='ArrowLeft'){e.preventDefault();select(selected-1,false)}});
- w.querySelector('.window-content').replaceChildren(note);w.querySelector('.titlebar>span').textContent='Nisoş ♥ — bizim gökyüzümüz';
+ w.querySelector('.window-content').replaceChildren(note);w.querySelector('.titlebar>span').textContent=S.skyTitle;
 }
 
-function openNisos(){
+function openNisos(S){
  const existing=document.getElementById('win-nisos');if(existing){existing.hidden=false;existing.style.zIndex=++topZ;return}
  const note=document.createElement('article');note.className='article love-note';note.dataset.i18nSkip='';
- note.innerHTML='<div class="eyebrow">SADECE SANA / NİSOŞ</div><div class="love-heart" aria-hidden="true">♥</div><h2>İyi ki sen.</h2><p>Bu bilgisayarda bir sürü proje var.<br>Ama en güzel hikâyem sensin.</p><p class="love-signature">Sana ayırdığım yer hep başka. ♥<br><span>— Samed</span></p><div class="love-secret">Bu küçük köşeyi bulduysan, gülümse.<br>Burası senin.</div><button class="primary sky-entry">Bizim gökyüzümüz ✨</button>';
- note.querySelector('.sky-entry').onclick=openNisosAlbum;
- names.nisos='Nisoş ♥ — özel bir mesaj';openApp('nisos',note);
+ note.innerHTML=S.noteHtml;
+ note.querySelector('.sky-entry').onclick=()=>openNisosAlbum(S);
+ names.nisos=S.noteTitle;openApp('nisos',note);
 }
-
 onLanguageChange(()=>{
  renderProjectList();
  // Project files and the bot demo are built from several strings, so rebuild them in the new language.
