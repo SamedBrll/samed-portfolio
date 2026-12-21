@@ -158,9 +158,14 @@ function yerlestir(){
   kurdele.style.opacity=acikMi?1:0;
   $('geri').disabled=pos<=0; $('ileri').disabled=pos>=son();
 }
+/* Sayfa ilk çevrildiğinde bir kez çalar; tarayıcı engellerse sonraki çevirişte yeniden denenir */
+const ses=new Audio('/fy/ilk-sayfa.mp3'); ses.preload='auto';
+let sesCaldi=false;
+function sesCal(){if(sesCaldi)return;sesCaldi=true;ses.play().catch(()=>{sesCaldi=false})}
 function cevir(p,elle){
   p=Math.max(0,Math.min(son(),p));
   if(p!==pos&&!elle) yapraklar[Math.min(p,pos)].classList.add('doner');
+  if(p!==pos) sesCal();
   pos=p; yerlestir();
 }
 $('geri').onclick=()=>cevir(pos-1); $('ileri').onclick=()=>cevir(pos+1);
